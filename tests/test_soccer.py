@@ -1588,6 +1588,30 @@ class TestKloppyPolarsData:
             == "GK"
         )
 
+    def test_efpi_period_with_substitution(self, kloppy_polars_sportec_dataset):
+        dataset = kloppy_polars_sportec_dataset
+        starter = "DFL-OBJ-00008F"
+        substitute = "substitute"
+        # Replace the starter for the last 7 of the sample's 21 frames.
+        dataset.data = dataset.data.with_columns(
+            pl.when(
+                (pl.col(Column.OBJECT_ID) == starter)
+                & (pl.col(Column.FRAME_ID) >= 10014)
+            )
+            .then(pl.lit(substitute))
+            .otherwise(pl.col(Column.OBJECT_ID))
+            .alias(Column.OBJECT_ID)
+        )
+
+        model = EFPI(dataset=dataset).fit(
+            every="period", formations=["442"], substitutions="drop"
+        )
+
+        ids = model.output[Column.OBJECT_ID].to_list()
+        assert len(ids) == 23
+        assert starter in ids
+        assert substitute not in ids
+
     def test_efpi_wrong(self, kloppy_polars_sportec_dataset):
         import pytest
 
