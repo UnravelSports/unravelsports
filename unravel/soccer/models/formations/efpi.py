@@ -584,20 +584,21 @@ class EFPI(FormationDetection):
                     .alias(segment_id)
                 )
 
-            # Any moment we have more than 11 players we have overlapping substitutions in a segment
+            segment_keys = [
+                Column.GAME_ID,
+                Column.PERIOD_ID,
+                Column.TEAM_ID,
+            ]
+            if self._every != "period":
+                segment_keys.append(segment_id)
+
+            # More than 10 distinct outfield players indicates a substitution.
             overlapping_substitutions = (
                 df1.filter(
                     (pl.col(Column.TEAM_ID) != Constant.BALL)
                     & (pl.col(Column.POSITION_NAME) != "GK")
                 )
-                .group_by(
-                    (
-                        [Column.GAME_ID, Column.PERIOD_ID, Column.TEAM_ID, segment_id]
-                        if self._every != "period"
-                        else [Column.GAME_ID, Column.PERIOD_ID, Column.TEAM_ID]
-                    ),
-                    maintain_order=True,
-                )
+                .group_by(segment_keys, maintain_order=True)
                 .agg([pl.col(Column.OBJECT_ID).n_unique().alias("objects")])
                 .sort([segment_id])
                 .filter(pl.col("objects") > 10)
@@ -605,37 +606,19 @@ class EFPI(FormationDetection):
 
             if not overlapping_substitutions.is_empty():
                 if self._substitutions == "drop":
-                    columns = [
-                        Column.GAME_ID,
-                        Column.PERIOD_ID,
-                        Column.TEAM_ID,
-                        Column.OBJECT_ID,
-                        segment_id,
-                    ]
+                    columns = segment_keys + [Column.OBJECT_ID]
                     player_segments_to_drop = (
                         df1.join(
                             overlapping_substitutions,
                             how="inner",
-                            on=[
-                                Column.GAME_ID,
-                                Column.PERIOD_ID,
-                                Column.TEAM_ID,
-                                segment_id,
-                            ],
+                            on=segment_keys,
                         )
                         .group_by(columns, maintain_order=True)
                         .agg([pl.len().alias("length")])
                         .with_columns(
                             pl.col("length")
                             .rank(method="ordinal", descending=True)
-                            .over(
-                                [
-                                    Column.GAME_ID,
-                                    Column.PERIOD_ID,
-                                    Column.TEAM_ID,
-                                    segment_id,
-                                ]
-                            )
+                            .over(segment_keys)
                             .alias("rank")
                         )
                         .filter(pl.col("rank") > 11)
