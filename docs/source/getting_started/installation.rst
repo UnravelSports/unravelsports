@@ -15,6 +15,7 @@ This will install the core dependencies:
 * ``kloppy>=3.18.0`` - For loading soccer tracking data
 * ``polars[numpy]>=1.35.0`` - For fast data processing
 * ``scipy>=1.0.0`` - For scientific computing
+* ``mplsoccer>=1.4`` - For formation templates and pitch plotting
 
 Requirements
 ------------

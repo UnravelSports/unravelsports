@@ -19,7 +19,6 @@ test_deps_common = [
     "pytest==8.2.2",
     "black[jupyter]==24.4.2",
     "matplotlib>=3.9",
-    "mplsoccer>=1.4",
 ]
 
 test_deps_py311_spektral = [
@@ -54,7 +53,12 @@ setup(
         "Operating System :: OS Independent",
     ],
     python_requires=">=3.11",
-    install_requires=["kloppy>=3.18.0", "polars[numpy]>=1.35.0", "scipy>=1.0.0"],
+    install_requires=[
+        "kloppy>=3.18.0",
+        "polars[numpy]>=1.35.0",
+        "scipy>=1.0.0",
+        "mplsoccer>=1.4",
+    ],
     extras_require={
         # Full test suite with all dependencies (for Python 3.11)
         "test": test_deps_common + test_deps_py311_spektral + test_deps_torch,
