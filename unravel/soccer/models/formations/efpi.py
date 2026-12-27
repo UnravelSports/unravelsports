@@ -19,7 +19,7 @@ from ...dataset.kloppy_polars import (
 
 @dataclass
 class EFPI(FormationDetection):
-    """Detect soccer team formations using Expected Formation Positioning Inference (EFPI).
+    """Detect soccer team formations using Elastic Formation and Position Identification (EFPI).
 
     EFPI automatically identifies team formations (e.g., 4-3-3, 4-4-2, 3-5-2) from player
     positions using optimal assignment between observed positions and canonical formation
@@ -44,6 +44,11 @@ class EFPI(FormationDetection):
 
     The algorithm is based on research in formation detection and extends methods from
     Decroos et al. and Shaw & Glickman's formation analysis work.
+
+    References:
+        Bekkers, J. (2025). EFPI: Elastic Formation and Position Identification in
+        Football (Soccer) using Template Matching and Linear Assignment.
+        arXiv:2506.23843. https://arxiv.org/abs/2506.23843
 
     Args:
         dataset (KloppyPolarsDataset): Soccer tracking dataset with player positions
